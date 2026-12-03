@@ -1,6 +1,8 @@
 (() => {
     const typeField = "custom_supplier_invoice_type";
     const stockInvoice = "Stock Invoice";
+    const expenseInvoice = "Expense Invoice";
+    const expenseGroup = "Expense";
     const nonCompliant = "Non-Compliant Invoice";
     const taxFields = [
         "taxes_section",
@@ -14,6 +16,27 @@
         "other_charges_calculation",
     ];
     const originalVisibility = new WeakMap();
+    const supplierQueries = new WeakMap();
+
+    function configureSupplierQuery(frm) {
+        const supplier = frm.get_field("supplier");
+        const baseQuery = supplier.get_query;
+        if (supplierQueries.get(frm) && supplierQueries.get(frm) === baseQuery) return;
+
+        const query = function (...args) {
+            const result = baseQuery?.apply(this, args);
+            if (frm.doc[typeField] !== expenseInvoice) return result;
+
+            const options = typeof result === "string" ? { query: result } : (result || {});
+            const filters = Array.isArray(options.filters)
+                ? [...options.filters, ["Supplier", "supplier_group", "=", expenseGroup]]
+                : { ...options.filters, supplier_group: expenseGroup };
+            return { ...options, filters };
+        };
+
+        frm.set_query("supplier", query);
+        supplierQueries.set(frm, query);
+    }
 
     function updateVisibility(frm) {
         const hideTaxes = frm.doc[typeField] === nonCompliant;
@@ -56,8 +79,12 @@
 
     frappe.ui.form.on("Purchase Invoice", {
         refresh(frm) {
+            configureSupplierQuery(frm);
             updateVisibility(frm);
             frm.set_df_property("update_stock", "read_only", 1);
+            if (frm.is_new() && frm.doc[typeField] === stockInvoice && !frm.doc.update_stock) {
+                return applyInvoiceType(frm);
+            }
         },
         [typeField](frm) {
             updateVisibility(frm);

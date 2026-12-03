@@ -12,8 +12,8 @@ def install_fields():
                     "label": "Supplier Invoice Type",
                     "fieldtype": "Select",
                     "options": f"{STOCK}\n{EXPENSE}\n{NON_COMPLIANT}",
-                    "default": EXPENSE,
-                    "insert_after": "supplier",
+                    "default": STOCK,
+                    "insert_after": "naming_series",
                     "in_standard_filter": 1,
                     "description": (
                         "Non-Compliant Invoice uses item amounts and omits the "
