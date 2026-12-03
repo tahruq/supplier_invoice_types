@@ -1,7 +1,9 @@
 import frappe
 from frappe import _
+from frappe.utils import cint
 
 FIELDNAME = "custom_supplier_invoice_type"
+STOCK = "Stock Invoice"
 EXPENSE = "Expense Invoice"
 NON_COMPLIANT = "Non-Compliant Invoice"
 
@@ -9,6 +11,9 @@ NON_COMPLIANT = "Non-Compliant Invoice"
 def prepare_invoice(doc, method=None):
     invoice_type = doc.get(FIELDNAME) or EXPENSE
     doc.set(FIELDNAME, invoice_type)
+    if invoice_type in (STOCK, EXPENSE, NON_COMPLIANT):
+        doc.update_stock = int(invoice_type == STOCK)
+
     if invoice_type != NON_COMPLIANT:
         return
 
@@ -23,8 +28,11 @@ def prepare_invoice(doc, method=None):
 
 def validate_invoice(doc, method=None):
     invoice_type = doc.get(FIELDNAME)
-    if invoice_type not in (EXPENSE, NON_COMPLIANT):
+    if invoice_type not in (STOCK, EXPENSE, NON_COMPLIANT):
         frappe.throw(_("Select a valid Supplier Invoice Type."))
+
+    if cint(doc.update_stock) != int(invoice_type == STOCK):
+        frappe.throw(_("Update Stock must be enabled only for Stock Invoices."))
 
     if invoice_type == NON_COMPLIANT and (
         doc.get("taxes") or doc.get("taxes_and_charges") or doc.get("shipping_rule")

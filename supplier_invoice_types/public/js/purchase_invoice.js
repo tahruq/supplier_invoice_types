@@ -1,5 +1,6 @@
 (() => {
     const typeField = "custom_supplier_invoice_type";
+    const stockInvoice = "Stock Invoice";
     const nonCompliant = "Non-Compliant Invoice";
     const taxFields = [
         "taxes_section",
@@ -44,12 +45,24 @@
         frm.cscript.calculate_taxes_and_totals();
     }
 
+    function applyInvoiceType(frm) {
+        if (frm.doc.docstatus !== 0) return;
+
+        const updateStock = frm.doc[typeField] === stockInvoice ? 1 : 0;
+        return frm.set_value("update_stock", updateStock).then(() => {
+            clearPurchaseCharges(frm);
+        });
+    }
+
     frappe.ui.form.on("Purchase Invoice", {
-        refresh: updateVisibility,
+        refresh(frm) {
+            updateVisibility(frm);
+            frm.set_df_property("update_stock", "read_only", 1);
+        },
         [typeField](frm) {
             updateVisibility(frm);
-            clearPurchaseCharges(frm);
+            return applyInvoiceType(frm);
         },
-        validate: clearPurchaseCharges,
+        validate: applyInvoiceType,
     });
 })();

@@ -1,6 +1,6 @@
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
-from supplier_invoice_types.invoice import EXPENSE, FIELDNAME, NON_COMPLIANT
+from supplier_invoice_types.invoice import EXPENSE, FIELDNAME, NON_COMPLIANT, STOCK
 
 
 def install_fields():
@@ -11,7 +11,7 @@ def install_fields():
                     "fieldname": FIELDNAME,
                     "label": "Supplier Invoice Type",
                     "fieldtype": "Select",
-                    "options": f"{EXPENSE}\n{NON_COMPLIANT}",
+                    "options": f"{STOCK}\n{EXPENSE}\n{NON_COMPLIANT}",
                     "default": EXPENSE,
                     "insert_after": "supplier",
                     "in_standard_filter": 1,
@@ -21,5 +21,6 @@ def install_fields():
                     ),
                 },
             ],
-        }
+        },
+        update=True,
     )

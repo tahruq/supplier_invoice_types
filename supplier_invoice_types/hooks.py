@@ -1,7 +1,7 @@
 app_name = "supplier_invoice_types"
 app_title = "Supplier Invoice Types"
 app_publisher = "Supplier Invoice Types contributors"
-app_description = "Two supplier invoice types on the ERPNext Purchase Invoice."
+app_description = "Three supplier invoice types on the ERPNext Purchase Invoice."
 app_email = "maintainer@example.com"
 
 required_apps = ["erpnext"]
