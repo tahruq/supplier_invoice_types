@@ -31,7 +31,7 @@
             const filters = Array.isArray(options.filters)
                 ? [...options.filters, ["Supplier", "supplier_group", "=", expenseGroup]]
                 : { ...options.filters, supplier_group: expenseGroup };
-            return { ...options, filters };
+            return { ...options, filters, query: "supplier_invoice_types.supplier_search.expense_supplier_query" };
         };
 
         frm.set_query("supplier", query);
@@ -87,6 +87,10 @@
             }
         },
         [typeField](frm) {
+            configureSupplierQuery(frm);
+            const supplier = frm.get_field("supplier");
+            if (supplier.$input?.cache) supplier.$input.cache = {};
+            supplier.awesomplete?.close();
             updateVisibility(frm);
             return applyInvoiceType(frm);
         },
