@@ -1,5 +1,5 @@
 import frappe
-from erpnext.stock.doctype.company_restriction.company_restriction import get_restriction_criterion
+from frappe.query_builder.functions import Lower
 
 from supplier_invoice_types.invoice import EXPENSE_GROUP
 
@@ -18,15 +18,21 @@ def expense_supplier_query(doctype, txt, searchfield, start, page_len, filters=N
         frappe.qb.get_query(
             "Supplier",
             fields=["name", "supplier_name"],
-            filters={"supplier_group": EXPENSE_GROUP, "disabled": 0},
+            filters={"disabled": 0},
             ignore_permissions=False,
         )
+        .where(Lower(supplier.supplier_group) == EXPENSE_GROUP.lower())
         .where(supplier.name.like(pattern) | supplier.supplier_name.like(pattern))
-        .orderby(supplier.supplier_name, supplier.name)
+        .orderby(supplier.supplier_name)
+        .orderby(supplier.name)
         .limit(page_len)
         .offset(start)
     )
-    if company:
+    if company and frappe.get_meta("Supplier").has_field("restrict_to_companies"):
+        from erpnext.stock.doctype.company_restriction.company_restriction import (
+            get_restriction_criterion,
+        )
+
         query = query.where(get_restriction_criterion("Supplier", [company]))
 
-    return query.run()
+    return query.run(as_dict=False)

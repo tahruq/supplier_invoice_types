@@ -35,7 +35,7 @@ def validate_invoice(doc, method=None):
 
     if invoice_type == EXPENSE and doc.supplier:
         supplier_group = frappe.db.get_value("Supplier", doc.supplier, "supplier_group")
-        if supplier_group != EXPENSE_GROUP:
+        if (supplier_group or "").lower() != EXPENSE_GROUP.lower():
             frappe.throw(_("Expense Invoice requires a supplier in the Expense supplier group."))
 
     if cint(doc.update_stock) != int(invoice_type == STOCK):
