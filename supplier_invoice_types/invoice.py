@@ -1,0 +1,37 @@
+import frappe
+from frappe import _
+
+FIELDNAME = "custom_supplier_invoice_type"
+EXPENSE = "Expense Invoice"
+NON_COMPLIANT = "Non-Compliant Invoice"
+
+
+def prepare_invoice(doc, method=None):
+    invoice_type = doc.get(FIELDNAME) or EXPENSE
+    doc.set(FIELDNAME, invoice_type)
+    if invoice_type != NON_COMPLIANT:
+        return
+
+    doc.flags.dont_auto_add_taxes = True
+    doc.set("taxes_and_charges", None)
+    doc.set("shipping_rule", None)
+    doc.set("taxes", [])
+    for item in doc.get("items") or []:
+        item.set("item_tax_template", None)
+        item.set("item_tax_rate", None)
+
+
+def validate_invoice(doc, method=None):
+    invoice_type = doc.get(FIELDNAME)
+    if invoice_type not in (EXPENSE, NON_COMPLIANT):
+        frappe.throw(_("Select a valid Supplier Invoice Type."))
+
+    if invoice_type == NON_COMPLIANT and (
+        doc.get("taxes") or doc.get("taxes_and_charges") or doc.get("shipping_rule")
+    ):
+        frappe.throw(
+            _(
+                "ERPNext added taxes or charges to this Non-Compliant Invoice. "
+                "Review the applicable tax settings or use Expense Invoice."
+            )
+        )
